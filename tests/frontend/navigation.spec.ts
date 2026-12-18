@@ -156,23 +156,23 @@ test('GST Easy navigation and upload entry points remain scoped to their screens
 })
 
 
-test('dashboard grid is 3-2-1, summary-only, with uploads before KPIs and reports centralized',async({page})=>{
+test('dashboard keeps nine summary KPIs in a responsive grid, with uploads before them and reports centralized',async({page})=>{
  await page.goto('/gst/workspace?period=2026-09')
  const grid=page.getByRole('region',{name:'GST summary'})
- await expect(grid.locator('.metric-card')).toHaveCount(9)
+ await expect(grid.locator('.v5-kpi-card')).toHaveCount(9)
  await expect(grid.locator('a')).toHaveCount(0)
- const values=await grid.locator('.metric-card>strong').allTextContents()
+ const values=await grid.locator('.v5-kpi-card>strong').allTextContents()
  for(const [width,columns,label] of [[1440,3,'desktop'],[1000,2,'tablet'],[390,1,'mobile']] as const){
   await page.setViewportSize({width,height:1000})
   expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(columns)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
-  const boxes=await grid.locator('.metric-card').evaluateAll(cards=>cards.map(card=>({y:card.getBoundingClientRect().y,w:card.getBoundingClientRect().width})))
+  const boxes=await grid.locator('.v5-kpi-card').evaluateAll(cards=>cards.map(card=>({y:card.getBoundingClientRect().y,w:card.getBoundingClientRect().width})))
   expect(new Set(boxes.map(box=>Math.round(box.y))).size).toBe(Math.ceil(9/columns))
   expect(new Set(boxes.map(box=>Math.round(box.w))).size).toBe(1)
   await expect(page.locator('[aria-label="Dashboard filters"]+section')).toHaveAttribute('aria-label','Manage your invoices')
   await page.screenshot({path:`../artifacts/gst_easy/dashboard-redesign-${label}.png`,fullPage:true})
  }
- expect(await grid.locator('.metric-card>strong').allTextContents()).toEqual(values)
+ expect(await grid.locator('.v5-kpi-card>strong').allTextContents()).toEqual(values)
  await page.getByRole('link',{name:'Upload Bills'}).click()
  await expect(page.getByLabel('Upload bills',{exact:true})).toBeEnabled()
  await page.goto('/reports?period=2026-09')

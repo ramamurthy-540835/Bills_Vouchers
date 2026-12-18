@@ -1,5 +1,8 @@
 .env
 .venv/
+.venv-v5/
+.test-deps/
+.pytest-v5-tmp/
 __pycache__/
 *.py[cod]
 .pytest_cache/

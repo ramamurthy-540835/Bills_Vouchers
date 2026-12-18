@@ -16,7 +16,7 @@ test('Shared uploader empty, upload, replace, failure and remove states',async({
  await page.goto('/settings/profile')
  const card=page.getByRole('region',{name:'Business Branding',exact:true})
  await expect(card.getByText('No logo uploaded',{exact:true})).toBeVisible()
- await expect(card.getByRole('button',{name:'Upload Logo',exact:true})).toHaveCSS('background-color','rgb(24, 118, 83)')
+ await expect(card.getByRole('button',{name:'Upload Logo',exact:true})).toHaveCSS('background-color','rgb(7, 140, 133)')
  await card.screenshot({path:'../artifacts/gst_easy/logo-empty.png'})
  const chooser=page.waitForEvent('filechooser');await card.getByRole('button',{name:'Upload Logo',exact:true}).click()
  await (await chooser).setFiles({name:'logo.png',mimeType:'image/png',buffer:png})

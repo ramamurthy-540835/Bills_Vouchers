@@ -107,6 +107,22 @@ def test_dashboard_range_keeps_membership_boundary_and_private_cache(api,monkeyp
     assert client.get('/api/gst/bills/dashboard?period=2026-09&scope_name=financial_year').status_code==403
 
 
+def test_dashboard_preview_is_authenticated_private_and_tenant_scoped(api,monkeypatch):
+    client,user,_=api
+    monkeypatch.setattr(gst_bills.dashboard_report,'build',lambda *args,**kwargs:{'monthly':[
+        {'period':'2026-09','confirmed_sales':'10.00','confirmed_purchases':'6.00'},
+        {'period':'2026-10','confirmed_sales':'20.00','confirmed_purchases':'12.00'},
+    ]})
+    response=client.get('/api/gst/bills/dashboard-preview?period=2026-09')
+    assert response.status_code==200
+    assert response.headers['cache-control']=='private, no-store'
+    assert response.json()['trend']==[{'period':'2026-09','sales':'10.00','purchases':'6.00'}]
+    assert response.json()['purchase_invoice_count']==0
+    assert response.json()['recent_invoices']==[]
+    monkeypatch.setattr(gst_bills,'active_client',lambda *args:SimpleNamespace(id='foreign'))
+    assert client.get('/api/gst/bills/dashboard-preview?period=2026-09').status_code==403
+
+
 def test_reconciliation_is_scoped_and_export_retains_evidence(api, invoice):
     from io import BytesIO
     from openpyxl import load_workbook

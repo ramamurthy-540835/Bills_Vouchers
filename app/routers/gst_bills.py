@@ -332,6 +332,18 @@ def dashboard(request: Request, period: str = '', scope_name: str = 'month', rep
         **calculation}), headers={'Cache-Control': 'private, no-store'})
 
 
+@router.get('/dashboard-preview')
+def dashboard_preview(request: Request, period: str = '', repo=Depends(get_db), user=Depends(current_user)):
+    """Small, tenant-scoped dashboard projections; invoice evidence is capped at five rows."""
+    client, store = scope(request, repo, user)
+    period = selected_period(request, client, store, period)
+    from app.gst.dashboard_preview import build_preview
+    calculation = dashboard_report.build(
+        store, period, 'financial_year', lambda month: profile_for(repo, client.id, month))
+    return JSONResponse(clean(build_preview(store, period, calculation)),
+                        headers={'Cache-Control': 'private, no-store'})
+
+
 @router.get('/context')
 def workspace_context(request: Request, period: str = '', repo=Depends(get_db), user=Depends(current_user)):
     """Navigation identity, without calculating/downloading financial registers."""

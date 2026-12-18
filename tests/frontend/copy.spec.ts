@@ -197,10 +197,10 @@ test('GST Easy copy, tooltips, glossary, navigation and bills empty state',async
  await expect(page.getByRole('link',{name:'Overview',exact:true})).toHaveCount(0)
  await expect(page.getByRole('heading',{name:'GST Easy',exact:true})).toBeVisible()
  await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'GST Easy',exact:true})).toBeVisible()
- await expect(page.locator('.metric-card .term-tip summary')).toHaveCount(4)
+ await expect(page.locator('.v5-kpi-card .term-tip summary')).toHaveCount(4)
  await expect(page.locator('body')).not.toContainText(/Finance Control Plane|Estimated cash|Actual customer records|Umesh|27AAPFU0939F1ZV/)
  // The CA caption intentionally retains the technical term from the centralized copy module.
- await expect(page.locator('.metric-card > span')).not.toContainText([/Eligible ITC/])
+ await expect(page.locator('.v5-kpi-card > span')).not.toContainText([/Eligible ITC/])
  await page.getByRole('button',{name:'Understand these terms',exact:true}).click()
  await expect(page.getByRole('dialog')).toBeVisible()
  await expect(page.getByRole('dialog')).toContainText('GST Liability on Sales − Usable ITC')

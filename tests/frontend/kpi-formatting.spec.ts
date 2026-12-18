@@ -27,7 +27,7 @@ test('all nine KPI cards preserve formatting through refresh and loading',async(
  await context.addCookies([{name:'session',value:'local-browser-test',url:baseURL!}])
  await page.goto('/gst/workspace?period=2026-09')
  const grid=page.getByRole('region',{name:'GST summary'})
- await expect(grid.locator('.metric-card')).toHaveCount(9)
+ await expect(grid.locator('.v5-kpi-card')).toHaveCount(9)
  const original=await (await page.request.get('/api/gst/bills/dashboard?period=2026-09')).json()
  let payload={...original,confirmed_count:0,totals:{eligible_credit:'0',output_tax:'1000',cash_required:'148750.50',non_gst:'-25500.00'},confirmed_sales:'1250000',confirmed_purchases:'0',review_count:0,mismatch_count:1250,unmatched_count:25}
  let release: (()=>void)|undefined
@@ -37,7 +37,7 @@ test('all nine KPI cards preserve formatting through refresh and loading',async(
   await route.fulfill({json:payload})
  })
  await page.getByRole('button',{name:'Refresh dashboard',exact:true}).click()
- await expect(grid.locator('.metric-card>strong')).toHaveText([`${rupee}0.00`,`${rupee}1,000.00`,`${rupee}1,48,750.50`,`-${rupee}25,500.00`,`${rupee}12,50,000.00`,`${rupee}0.00`,'0','1,250','25'])
+ await expect(grid.locator('.v5-kpi-card>strong')).toHaveText([`${rupee}0.00`,`${rupee}1,000.00`,`${rupee}1,48,750.50`,`-${rupee}25,500.00`,`${rupee}12,50,000.00`,`${rupee}0.00`,'0','1,250','25'])
  delayed=true
  await page.getByRole('button',{name:'Refresh dashboard',exact:true}).click()
  await expect(grid).toHaveAttribute('aria-busy','true')
@@ -45,15 +45,15 @@ test('all nine KPI cards preserve formatting through refresh and loading',async(
  payload={...original,totals:{},confirmed_sales:null,confirmed_purchases:null,review_count:null,mismatch_count:null,unmatched_count:null}
  await expect.poll(()=>Boolean(release)).toBe(true)
  release!()
- await expect(grid.locator('.metric-card>strong')).toHaveText(Array(9).fill('Unavailable'))
+ await expect(grid.locator('.v5-kpi-card>strong')).toHaveText(Array(9).fill('Unavailable'))
  await expect(grid).toHaveAttribute('aria-busy','false')
  await page.unroute('**/api/gst/bills/dashboard?**')
  await page.reload()
- await expect(grid.locator('.metric-card>strong')).toHaveText([formatINR(original.totals?.eligible_credit),formatINR(original.totals?.output_tax),formatINR(original.totals?.cash_required),formatINR(original.totals?.non_gst),formatINR(original.confirmed_sales),formatINR(original.confirmed_purchases),formatCount(original.review_count),formatCount(original.mismatch_count),formatCount(original.unmatched_count)])
+ await expect(grid.locator('.v5-kpi-card>strong')).toHaveText([formatINR(original.totals?.eligible_credit),formatINR(original.totals?.output_tax),formatINR(original.totals?.cash_required),formatINR(original.totals?.non_gst),formatINR(original.confirmed_sales),formatINR(original.confirmed_purchases),formatCount(original.review_count),formatCount(original.mismatch_count),formatCount(original.unmatched_count)])
  await page.getByLabel('Account menu',{exact:true}).click()
  await page.getByLabel('Switch business',{exact:true}).selectOption('browser-readonly')
  await expect(page.getByLabel('Selected business',{exact:true})).toHaveText('Synthetic Read Only')
  const switched=await (await page.request.get('/api/gst/bills/dashboard?period=2026-09')).json()
  expect(switched.client_id).toBe('browser-readonly')
- await expect(grid.locator('.metric-card>strong')).toHaveText([formatINR(switched.totals?.eligible_credit),formatINR(switched.totals?.output_tax),formatINR(switched.totals?.cash_required),formatINR(switched.totals?.non_gst),formatINR(switched.confirmed_sales),formatINR(switched.confirmed_purchases),formatCount(switched.review_count),formatCount(switched.mismatch_count),formatCount(switched.unmatched_count)])
+ await expect(grid.locator('.v5-kpi-card>strong')).toHaveText([formatINR(switched.totals?.eligible_credit),formatINR(switched.totals?.output_tax),formatINR(switched.totals?.cash_required),formatINR(switched.totals?.non_gst),formatINR(switched.confirmed_sales),formatINR(switched.confirmed_purchases),formatCount(switched.review_count),formatCount(switched.mismatch_count),formatCount(switched.unmatched_count)])
 })

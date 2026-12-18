@@ -11,13 +11,14 @@ test('Business profile layout, membership switching and refresh',async({page})=>
  await expect(page.locator('.business-list-card')).toHaveCount(3)
  await expect(page.getByRole('link',{name:'+ Add Business',exact:true})).toBeVisible()
  await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Business Profile'})).toHaveCount(0)
- const actions=page.locator('.business-profile-page .button')
+ const actions=page.locator('.business-profile-page .button:not(.secondary)')
  for(const action of await actions.all()){
-  await expect(action).toHaveCSS('background-color','rgb(24, 118, 83)')
+  await expect(action).toHaveCSS('background-color','rgb(7, 140, 133)')
   await expect(action).toHaveCSS('color','rgb(255, 255, 255)')
  }
+ await expect(page.locator('.business-profile-page .button.secondary').first()).toHaveCSS('background-color','rgb(255, 255, 255)')
  const add=page.getByRole('link',{name:'+ Add Business',exact:true})
- await add.hover();await expect(add).toHaveCSS('background-color','rgb(18, 92, 64)')
+ await add.hover();await expect(add).toHaveCSS('background-color','rgb(6, 118, 111)')
  await add.focus();await expect(add).toHaveCSS('outline-style','solid')
  await page.mouse.move(0,0)
  const geometry=async()=>page.locator('.business-list-card').evaluateAll(cards=>cards.map(card=>{const rect=card.getBoundingClientRect(),button=card.querySelector('.business-card-actions .button')!.getBoundingClientRect();return {top:rect.top,height:rect.height,bottom:button.bottom,width:button.width}}))
