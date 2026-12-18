@@ -1,5 +1,8 @@
 .git
 .venv
+.venv-v5
+.test-deps
+.pytest-v5-tmp
 __pycache__
 *.pyc
 .pytest_cache
@@ -12,6 +15,9 @@ frontend/.next
 frontend/tsconfig.tsbuildinfo
 *.pptx
 artifacts
+.pytest-v5-tmp
 .testdeps
 frontend/test-results
 frontend/playwright-report
+demo bills
+test-results
