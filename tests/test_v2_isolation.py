@@ -20,9 +20,12 @@ def test_canonical_tables_are_isolated_and_default_unchanged():
 
 
 @pytest.mark.parametrize('email', ['naturelabs@demo.com', 'naturelabs1@demo.com'])
-@pytest.mark.parametrize('version', ['v2','v3'])
-def test_operator_activation_is_not_email_verification(monkeypatch, email, version):
-    settings=SimpleNamespace(demo_operator_identity_enabled=True,bigquery_dataset=f'gst_easy_{version}_finance_analytics',gst_dataset_prefix=f'gst_easy_{version}_',gcs_bucket_name=f'aidirac-503309-gst-easy-{version}-documents')
+@pytest.mark.parametrize(('dataset_version','deployment_generation'), [('v2',''),('v3',''),('v4','v4'),('v4','v5')])
+def test_operator_activation_is_not_email_verification(monkeypatch, email, dataset_version, deployment_generation):
+    settings=SimpleNamespace(demo_operator_identity_enabled=True,deployment_generation=deployment_generation,
+        gcp_project_id='aidirac-503309',bigquery_dataset=f'gst_easy_{dataset_version}_finance_analytics',
+        gst_dataset_prefix=f'gst_easy_{dataset_version}_',
+        gcs_bucket_name=f'aidirac-503309-gst-easy-{dataset_version}-documents')
     monkeypatch.setattr(demo_identity,'get_settings',lambda:settings)
     user=SimpleNamespace(email=email,role='client',email_verified=False,demo_operator_activated=True,identity_provenance='SYNTHETIC_TEST_ONLY')
     assert demo_identity.identity_can_sign_in(user)
